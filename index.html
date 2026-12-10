@@ -1,75 +1,101 @@
+
 <!doctype html>
 <html lang="hu">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Emoji Torpedó</title>
+
 <style>
 :root {
-  --a: #5146d8;
-  --line: #8995aa;
-  --bg: #f3f5fa;
+  --a: #5b55d9;
+  --line: #aeb8ca;
+  --bg: #f4f6fb;
 }
-* { box-sizing: border-box; }
+
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
   background: var(--bg);
-  color: #172033;
+  color: #182033;
   font: 16px system-ui;
 }
+
 .wrap {
   max-width: 1000px;
   margin: auto;
   padding: 20px 14px;
 }
+
 h1 {
   font-size: clamp(28px,5vw,42px);
   margin: 0;
-  color: #292477;
 }
-p { color: #344054; }
+
+p {
+  color: #46536a;
+}
 
 .card {
-  background: #fff;
-  border: 1px solid #aeb8ca;
+  background: white;
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 16px;
   margin: 14px 0;
 }
+
 .row {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   align-items: center;
 }
-input,button {
+
+input, button {
   font: inherit;
   padding: 10px 13px;
-  border: 1px solid #8995aa;
+  border: 1px solid var(--line);
   border-radius: 10px;
 }
+
 button {
-  background: #fff;
+  background: white;
   cursor: pointer;
-  font-weight: 700;
-  color: #172033;
+  font-weight: 650;
+  color: #182033;
 }
+
 button.primary {
-  background: #5146d8;
+  background: var(--a);
   color: white;
-  border-color: #5146d8;
+  border-color: var(--a);
 }
-button:disabled { opacity: .6; }
-.hide { display: none!important; }
+
+/* A letiltott normál gombok visszafogottak */
+button:disabled:not(.cell) {
+  opacity: .6;
+}
+
+/* A játéktábla mezői soha nem halványodnak el */
+.cell:disabled {
+  opacity: 1 !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+}
+
+.hide {
+  display: none !important;
+}
 
 .status {
-  background: #dedbff;
-  color: #292477;
+  background: #e8e5ff;
+  color: #37318e;
   padding: 12px;
   border-radius: 10px;
   margin: 12px 0;
-  font-weight: 700;
 }
 
 .boards {
@@ -77,6 +103,7 @@ button:disabled { opacity: .6; }
   grid-template-columns: repeat(auto-fit,minmax(min(100%,390px),1fr));
   gap: 18px;
 }
+
 .board {
   display: grid;
   grid-template-columns: 30px repeat(10,minmax(26px,1fr));
@@ -84,48 +111,55 @@ button:disabled { opacity: .6; }
   min-width: 330px;
   max-width: 590px;
 }
-.gridwrap { overflow-x: auto; }
+
+.gridwrap {
+  overflow-x: auto;
+}
 
 .cell {
   aspect-ratio: 1;
-  border: 1px solid #8995aa;
+  border: 1px solid #aeb8ca;
   border-radius: 6px;
-  background: #fff;
+  background: white;
   display: grid;
   place-items: center;
   padding: 0;
   font-size: clamp(19px,3vw,27px);
-  font-weight: 700;
   min-width: 0;
-  color: #172033;
+  color: #182033;
 }
 
 .head {
-  border: 1px solid #c2c9d6;
-  background: #e6e9f2;
-  opacity: 1;
-  font-size: clamp(20px,3vw,27px);
+  border: 1px solid #c5ccda;
+  background: #e8eaff;
+  opacity: 1 !important;
 }
+
 .rowhead {
   border: 0;
   background: transparent;
-  color: #253149;
-  font-size: 14px;
-  font-weight: 800;
+  color: #344054;
+  font-size: 13px;
+  font-weight: 700;
 }
 
+/* Hajók */
 .ship {
-  background: #28d17c;
+  background: #36d68a;
   border: 2px solid #087c42;
   color: #064b2a;
 }
+
+/* Találat */
 .hit {
-  background: #ff4949;
+  background: #ff5252;
   border: 2px solid #bd1010;
   color: #790000;
 }
+
+/* Mellélövés */
 .miss {
-  background: #39aaff;
+  background: #42b5ff;
   border: 2px solid #1268b5;
   color: #063e75;
 }
@@ -134,95 +168,135 @@ button:disabled { opacity: .6; }
   display: inline-block;
   padding: 5px 10px;
   border-radius: 20px;
-  background: #dedbff;
-  color: #292477;
+  background: #e8e5ff;
+  color: #37318e;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
 }
-.tag { padding: 7px 10px; }
+
+.tag {
+  padding: 7px 10px;
+}
+
 .muted {
-  color: #344054;
+  color: #46536a;
   font-size: 13px;
 }
+
 h2 {
   font-size: 19px;
   margin: 0 0 10px;
-  color: #202b42;
 }
+
 footer {
   font-size: 12px;
-  color: #344054;
+  color: #46536a;
   margin: 22px 0;
 }
 </style>
 </head>
+
 <body>
 <main class="wrap">
+
 <div class="row" style="justify-content:space-between">
-<div>
-<h1>Emoji Torpedó 🚢</h1>
-<p>Két játékos. Tíz emoji. Egy flotta.</p>
-</div>
-<span class="pill" id="conn">Kapcsolódás…</span>
+  <div>
+    <h1>Emoji Torpedó 🚢</h1>
+    <p>Két játékos. Tíz emoji. Egy flotta.</p>
+  </div>
+  <span class="pill" id="conn">Kapcsolódás…</span>
 </div>
 
 <section class="card" id="setup">
-<h2>Új játék vagy csatlakozás</h2>
-<div class="row">
-<input id="name" maxlength="18" placeholder="Becenév">
-<button class="primary" id="create">Új parti</button>
-</div>
-<hr>
-<div class="row">
-<input id="code" maxlength="6" placeholder="6 jegyű kód">
-<button id="join">Csatlakozás</button>
-</div>
+  <h2>Új játék vagy csatlakozás</h2>
+
+  <div class="row">
+    <input id="name" maxlength="18" placeholder="Becenév">
+    <button class="primary" id="create">Új parti</button>
+  </div>
+
+  <hr>
+
+  <div class="row">
+    <input id="code" maxlength="6" placeholder="6 jegyű kód">
+    <button id="join">Csatlakozás</button>
+  </div>
 </section>
 
 <section class="card hide" id="game">
-<div class="row" style="justify-content:space-between">
-<span class="pill" id="room"></span>
-<button id="copy">Meghívólink másolása</button>
-</div>
-<div class="muted" id="players"></div>
-<div class="status" id="msg">Parti betöltése…</div>
 
-<div id="place">
-<h2>Helyezd el a hajóidat!</h2>
-<p class="muted">Válassz hajót, állítsd be az irányt, majd koppints a kezdőmezőre. A hajók érintkezhetnek, de nem fedhetik egymást.</p>
-<div class="row">
-<label><input type="checkbox" id="vertical"> Függőleges</label>
-<button id="random">Véletlen flotta</button>
-</div>
-<div class="row" id="fleet"></div>
-<div class="gridwrap">
-<div class="board" id="placement"></div>
-</div>
-<button class="primary" id="ready" disabled>Kész, indulhat!</button>
-</div>
+  <div class="row" style="justify-content:space-between">
+    <span class="pill" id="room"></span>
+    <button id="copy">Meghívólink másolása</button>
+  </div>
 
-<div id="battle" class="hide">
-<div class="boards">
-<div>
-<h2>Saját flotta</h2>
-<div class="gridwrap">
-<div class="board" id="own"></div>
-</div>
-</div>
-<div>
-<h2 id="targettitle">Ellenfél táblája</h2>
-<div class="gridwrap">
-<div class="board" id="target"></div>
-</div>
-</div>
-</div>
-<p class="muted">Találat 💥 · Mellé 💧 · Elsüllyedt hajó ☠️</p>
-</div>
-<button id="leave">Vissza</button>
+  <div class="muted" id="players"></div>
+  <div class="status" id="msg">Parti betöltése…</div>
+
+  <div id="place">
+    <h2>Helyezd el a hajóidat!</h2>
+
+    <p class="muted">
+      Válassz hajót, állítsd be az irányt,
+      majd koppints a kezdőmezőre.
+      A hajók érintkezhetnek, de nem fedhetik egymást.
+    </p>
+
+    <div class="row">
+      <label>
+        <input type="checkbox" id="vertical">
+        Függőleges
+      </label>
+      <button id="random">Véletlen flotta</button>
+    </div>
+
+    <div class="row" id="fleet"></div>
+
+    <div class="gridwrap">
+      <div class="board" id="placement"></div>
+    </div>
+
+    <button class="primary" id="ready" disabled>
+      Kész, indulhat!
+    </button>
+  </div>
+
+  <div id="battle" class="hide">
+
+    <div class="boards">
+
+      <div>
+        <h2>Saját flotta</h2>
+        <div class="gridwrap">
+          <div class="board" id="own"></div>
+        </div>
+      </div>
+
+      <div>
+        <h2 id="targettitle">Ellenfél táblája</h2>
+        <div class="gridwrap">
+          <div class="board" id="target"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="muted">
+      Találat 💥 · Mellé 💧 · Elsüllyedt hajó ☠️
+    </p>
+  </div>
+
+  <button id="leave">Vissza</button>
+
 </section>
 
-<footer>Emoji Torpedó · Baráti játékra készült prototípus.</footer>
+<footer>
+  Emoji Torpedó · Baráti játékra készült prototípus.
+</footer>
+
 </main>
+
 <script type="module" src="app.js"></script>
+
 </body>
 </html>
