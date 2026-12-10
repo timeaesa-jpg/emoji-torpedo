@@ -32,10 +32,32 @@ function name(){return $("name").value.trim().slice(0,18)||"Játékos"}
 async function create(){if(!uid)return msg("Még kapcsolódunk…");roomId=code();slot="p1";await set(ref(db,"rooms/"+roomId),{status:"waiting",turn:"p1",players:{p1:{uid,name:name(),ready:false},p2:null},ships:{},shots:{p1:{},p2:{}}});enter()}
 async function join(){if(!uid)return msg("Még kapcsolódunk…");roomId=$("code").value.trim().toUpperCase();let r=ref(db,"rooms/"+roomId),s=await get(r);if(!s.exists())return msg("Nincs ilyen parti.");let d=s.val();if(d.players?.p1?.uid===uid)slot="p1";else if(d.players?.p2?.uid===uid)slot="p2";else if(!d.players?.p2){slot="p2";await update(r,{"players/p2":{uid,name:name(),ready:false}})}else return msg("Ez a parti már megtelt.");enter()}
 function enter(){$("setup").classList.add("hide");$("game").classList.remove("hide");$("room").textContent="PARTI: "+roomId;renderPlace();$("copy").onclick=async()=>{let u=new URL(location.href);u.searchParams.set("room",roomId);await navigator.clipboard.writeText(u.href);msg("Meghívólink másolva!");};if(off)off();off=onValue(ref(db,"rooms/"+roomId),s=>{data=s.val();view()})}
-function view(){let p=data.players||{};$("players").textContent=(p.p1?.name||"Várakozás")+" vs. "+(p.p2?.name||"Második játékosra vár");let battle=["battle","finished"].includes(data.status);$("place").classList.toggle("hide",battle);$("battle").classList.toggle("hide",!battle);
+function view(){let p=data.players||{};$("players").textContent=(p.p1?.name||"Várakozás")+" vs. "+(p.p2?.name||"Második játékosra vár");let battle=["battle","finished"].includes(data.status);$("place").classList.toggle("hide",battle);$("battle").classList.toggle("hide",!battle);$("msg").classList.toggle("hide",battle);
 if(data.status==="waiting"){msg(slot==="p1"?"Várakozás a másik játékosra. Küldd el a meghívólinket!":"Helyezd el a hajóidat!");return}
 if(data.status==="placing"){if(p[slot]?.ready){msg("A flottád kész. Várakozás az ellenfélre…");return}msg("Helyezd el a hajóidat!");return}
-if(battle){let other=slot==="p1"?"p2":"p1",own=data.ships?.[slot]||[],os=data.shots?.[slot]||{},es=data.shots?.[other]||{},hits=Object.keys(os).filter(k=>os[k]==="hit").map(Number),miss=Object.keys(os).filter(k=>os[k]==="miss").map(Number),eh=Object.keys(es).filter(k=>es[k]==="hit").map(Number),em=Object.keys(es).filter(k=>es[k]==="miss").map(Number),can=data.turn===slot&&data.status==="battle";board($("own"),"own",{ships:own,hits:eh,misses:em});board($("target"),"target",{hits,misses:miss,can});$("targettitle").textContent=(p[other]?.name||"Ellenfél")+" táblája";msg(data.status==="finished"?(data.winner===slot?"Győztél! 🏆":"A másik játékos nyert."):(can?"Te következel!":"Az ellenfél következik."))}}
+if(battle){let other=slot==="p1"?"p2":"p1",own=data.ships?.[slot]||[],os=data.shots?.[slot]||{},es=data.shots?.[other]||{},hits=Object.keys(os).filter(k=>os[k]==="hit").map(Number),miss=Object.keys(os).filter(k=>os[k]==="miss").map(Number),eh=Object.keys(es).filter(k=>es[k]==="hit").map(Number),em=Object.keys(es).filter(k=>es[k]==="miss").map(Number),can=data.turn===slot&&data.status==="battle";board($("own"),"own",{ships:own,hits:eh,misses:em});board($("target"),"target",{hits,misses:miss,can});$("targettitle").textContent=(p[other]?.name||"Ellenfél")+" táblája";let turnText=data.status==="finished"?(data.winner===slot?"Győztél! 🏆":"A másik játékos nyert."):(can?"Te következel!":"Az ellenfél következik.");msg(turnText);$("turnmsg").textContent=turnText}}
 async function ready(){if(ships.length!==5)return;await update(ref(db,"rooms/"+roomId),{["ships/"+slot]:ships,["players/"+slot+"/ready"]:true,status:"placing"});let s=(await get(ref(db,"rooms/"+roomId))).val();if(s.players.p1.ready&&s.players.p2?.ready)await update(ref(db,"rooms/"+roomId),{status:"battle",turn:"p1"})}
-async function shoot(i){if(data.status!=="battle"||data.turn!==slot)return;let other=slot==="p1"?"p2":"p1";if(data.shots?.[slot]?.[i])return;let target=data.ships?.[other]||[],hit=target.some(s=>s.cells.includes(i)),shots={...(data.shots?.[slot]||{}),[i]:hit?"hit":"miss"},won=target.flatMap(s=>s.cells).every(c=>shots[c]==="hit"),patch={["shots/"+slot]:shots,turn:hit&&!won?slot:other};if(won){patch.status="finished";patch.winner=slot}await update(ref(db,"rooms/"+roomId),patch)}
+async function shoot(i){
+ if(data.status!=="battle"||data.turn!==slot)return;
+ let other=slot==="p1"?"p2":"p1";
+ if(data.shots?.[slot]?.[i])return;
+ let target=data.ships?.[other]||[];
+ let hit=target.some(s=>s.cells.includes(i));
+ let shots={...(data.shots?.[slot]||{}),[i]:hit?"hit":"miss"};
+ let sunk=hit?target.find(s=>s.cells.includes(i)&&s.cells.every(c=>shots[c]==="hit")):null;
+ if(sunk){
+  let occupied=new Set(target.flatMap(s=>s.cells));
+  for(const cell of sunk.cells){
+   let r=Math.floor(cell/10),c=cell%10;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    let y=r+dy,x=c+dx,j=y*10+x;
+    if(y>=0&&y<10&&x>=0&&x<10&&!occupied.has(j)&&!shots[j])shots[j]="miss";
+   }
+  }
+ }
+ let won=target.flatMap(s=>s.cells).every(c=>shots[c]==="hit");
+ let patch={["shots/"+slot]:shots,turn:hit&&!won?slot:other};
+ if(won){patch.status="finished";patch.winner=slot}
+ await update(ref(db,"rooms/"+roomId),patch)
+}
 $("create").onclick=create;$("join").onclick=join;$("ready").onclick=ready;$("random").onclick=randomFleet;$("vertical").onchange=renderPlace;$("horizontal").onchange=renderPlace;$("leave").onclick=()=>{if(off)off();$("game").classList.add("hide");$("setup").classList.remove("hide");ships=[];roomId=null};let q=new URLSearchParams(location.search).get("room");if(q)$("code").value=q;init();
