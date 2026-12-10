@@ -9,7 +9,8 @@
 #place .fleet-label { margin-top: 22px; }
 #fleet { margin: 8px 0 16px; gap: 10px; }
 #fleet .tag { border: 2px solid #aeb8ca; background: #fff; color: #172033; }
-#fleet .tag.selected { border: 4px solid #5146d8; box-shadow: 0 0 0 3px rgba(81,70,216,.2); }
+#fleet .tag.selected { border: 4px solid #5146d8 !important; box-shadow: 0 0 0 3px rgba(81,70,216,.2); }
+#fleet .tag.placed, #fleet .tag:disabled { pointer-events: none; }
 #fleet .tag.placed, #fleet .tag:disabled { opacity: 1 !important; background: #e1e4ea; color: #737b89; border: 2px solid #c5cad3; text-decoration: line-through; cursor: not-allowed; box-shadow: none; }
 #place .placement-controls { margin: 0 0 22px; gap: 12px; }
 #place .gridwrap { margin-top: 0; }
