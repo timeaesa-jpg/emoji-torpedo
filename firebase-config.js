@@ -1,8 +1,10 @@
-// Másold ide a Firebase Console Web App konfigurációját.
+// Firebase konfiguráció – Emoji Torpedo
 export const firebaseConfig = {
- apiKey: "IDE_AZ_API_KEY",
- authDomain: "IDE_A_PROJEKT.firebaseapp.com",
- databaseURL: "https://IDE_A_PROJEKT-default-rtdb.europe-west1.firebasedatabase.app",
- projectId: "IDE_A_PROJEKT",
- appId: "IDE_AZ_APP_ID"
+  apiKey: "AIzaSyA3eYHXVBZztt_ksiZgZNPcOZKu-470evU",
+  authDomain: "emoji-torpedo.firebaseapp.com",
+  databaseURL: "https://emoji-torpedo-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "emoji-torpedo",
+  storageBucket: "emoji-torpedo.firebasestorage.app",
+  messagingSenderId: "826960682225",
+  appId: "1:826960682225:web:9c189498d9c1cee3f71d50"
 };
