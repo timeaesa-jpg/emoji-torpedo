@@ -8,11 +8,23 @@ const readyCfg=firebaseConfig.apiKey&&!firebaseConfig.apiKey.startsWith("IDE_");
 function msg(t){$("msg").textContent=t}function code(){return Math.random().toString(36).slice(2,8).toUpperCase()}
 function cells(start,len,v){let r=Math.floor(start/10),c=start%10,a=[];for(let k=0;k<len;k++){let y=r+(v?k:0),x=c+(v?0:k);if(y>9||x>9)return null;a.push(y*10+x)}return a}
 function taken(){return new Set(ships.flatMap(s=>s.cells))}
+function touchesFleet(candidate){
+ const occupied=taken();
+ for(const cell of candidate){
+  const r=Math.floor(cell/10),c=cell%10;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+   if(!dx&&!dy)continue;
+   const y=r+dy,x=c+dx;
+   if(y>=0&&y<10&&x>=0&&x<10&&occupied.has(y*10+x))return true;
+  }
+ }
+ return false;
+}
 function board(el,mode,o={}){el.innerHTML="";let add=(t,cl,fn)=>{let b=document.createElement("button");b.className="cell "+cl;b.disabled=!fn;if(t==="__SHIP__"){let img=document.createElement("img");img.src="hajo.webp";img.alt="Hajó";img.className="ship-icon";b.append(img)}else{b.textContent=t||""}if(fn)b.onclick=fn;el.append(b)};add("","head");E.forEach(e=>add(e,"head"));for(let r=0;r<10;r++){add(r+1,"rowhead");for(let c=0;c<10;c++){let i=r*10+c,t="",cl="",fn=null;if(mode==="place"&&taken().has(i)){t="__SHIP__";cl="ship"}else if(mode==="place"){fn=()=>place(i)}if(mode==="own"){if(o.ships.flatMap(s=>s.cells).includes(i)){t="__SHIP__";cl="ship"}if(o.hits.includes(i)){t="💥";cl="hit"}if(o.misses.includes(i)){t="💧";cl="miss"}}if(mode==="target"){if(o.hits.includes(i)){t="💥";cl="hit"}else if(o.misses.includes(i)){t="💧";cl="miss"}else if(o.can)fn=()=>shoot(i)}add(t,cl,fn)}}}
 function fleet(){let el=$("fleet");el.innerHTML="";L.forEach((n,i)=>{let b=document.createElement("button");b.className="tag";b.textContent=(ships.some(s=>s.i===i)?"✓ ":"🚢 ")+n+" mező";b.disabled=ships.some(s=>s.i===i);if(selected===i&&!b.disabled)b.style.borderColor="#5b55d9";b.onclick=()=>{selected=i;renderPlace()};el.append(b)})}
 function renderPlace(){fleet();board($("placement"),"place");$("ready").disabled=ships.length!==5}
-function place(i){if(ships.some(s=>s.i===selected))return;let a=cells(i,L[selected],$("vertical").checked);if(!a)return msg("A hajó nem fér el itt.");if(a.some(x=>taken().has(x)))return msg("Itt már áll hajó.");ships.push({i,length:L[selected],cells:a});let n=L.findIndex((_,j)=>!ships.some(s=>s.i===j));if(n>=0)selected=n;renderPlace();msg("Hajó elhelyezve.")}
-function randomFleet(){ships=[];L.forEach((n,i)=>{let a=null;while(!a){let x=Math.floor(Math.random()*100),v=Math.random()<.5,t=cells(x,n,v);if(t&&!t.some(z=>taken().has(z)))a=t}ships.push({i,length:n,cells:a})});renderPlace();msg("Elkészült a véletlen flotta.")}
+function place(i){if(ships.some(s=>s.i===selected))return;let a=cells(i,L[selected],$("vertical").checked);if(!a)return msg("A hajó nem fér el itt.");if(a.some(x=>taken().has(x)))return msg("Itt már áll hajó.");if(touchesFleet(a))return msg("A hajók nem érintkezhetnek. Hagyj legalább egy üres mezőt minden irányban!");ships.push({i,length:L[selected],cells:a});let n=L.findIndex((_,j)=>!ships.some(s=>s.i===j));if(n>=0)selected=n;renderPlace();msg("Hajó elhelyezve.")}
+function randomFleet(){ships=[];L.forEach((n,i)=>{let a=null;while(!a){let x=Math.floor(Math.random()*100),v=Math.random()<.5,t=cells(x,n,v);if(t&&!t.some(z=>taken().has(z))&&!touchesFleet(t))a=t}ships.push({i,length:n,cells:a})});renderPlace();msg("Elkészült a véletlen flotta.")}
 async function init(){if(!readyCfg){$("conn").textContent="Beállítás szükséges";msg("A játék indításához töltsd ki a firebase-config.js fájlt a README szerint.");return}try{let app=initializeApp(firebaseConfig);let auth=getAuth(app);db=getDatabase(app);await signInAnonymously(auth);onAuthStateChanged(auth,u=>{if(u){uid=u.uid;$("conn").textContent="Online"}})}catch(e){console.error(e);$("conn").textContent="Hiba";msg("Firebase-kapcsolódási hiba. Ellenőrizd a beállításokat.")}}
 function name(){return $("name").value.trim().slice(0,18)||"Játékos"}
 async function create(){if(!uid)return msg("Még kapcsolódunk…");roomId=code();slot="p1";await set(ref(db,"rooms/"+roomId),{status:"waiting",turn:"p1",players:{p1:{uid,name:name(),ready:false},p2:null},ships:{},shots:{p1:{},p2:{}}});enter()}
