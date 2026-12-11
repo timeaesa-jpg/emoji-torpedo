@@ -1,22 +1,62 @@
-# Emoji Torpedó – beüzemelés
+# Emoji Torpedó – tiszta telepítés
 
-Ez egy kétjátékos, meghívólinkes prototípus. A webfelület GitHub Pages-en, az élő játékállapot Firebase Realtime Database-ben futtatható.
+Ez a csomag a GitHub Pages + Firebase Realtime Database alapú, kétjátékos prototípus teljes fájlkészlete.
 
-## Firebase – ingyenes Spark csomag
-1. Nyisd meg https://console.firebase.google.com/ és hozz létre projektet.
-2. Adj hozzá Web Appot (`</>`), majd másold a konfigurációt a `firebase-config.js` fájlba.
-3. Authentication → Sign-in method → Anonymous → Enable.
-4. Realtime Database → Create Database (európai régió).
-5. A Rules fülön másold be a `database.rules.json` tartalmát, majd Publish.
-6. A `databaseURL` értéke legyen pontosan a Firebase adatbázis képernyőjén látható URL.
+## 1. GitHub – a fájlok
 
-## GitHub Pages
-1. Hozz létre egy publikus GitHub repository-t.
-2. Töltsd fel az `index.html`, `app.js`, `firebase-config.js` fájlokat.
-3. Settings → Pages → Deploy from a branch → `main` és `/ (root)` → Save.
-4. A kapott Pages URL-t nyisd meg telefonon. Az egyik játékos létrehoz egy partit, kimásolja a meghívólinket, a másik megnyitja.
+A GitHub repository gyökérmappájában legyenek ezek a fájlok:
+
+- `index.html`
+- `app.js`
+- `firebase-config.js`
+- `hajo.webp`
+- `database.rules.json` (a szabályok másolásához és verziókezeléséhez)
+
+A `README-HU.md` maradhat a repository-ban. Fontos: a `hajo.webp` is szükséges, mert a játéktábla ezt használja a hajók megjelenítéséhez.
+
+A GitHubon a régi fájlok helyére a csomagban található azonos nevű fájlokat töltsd fel. Ne hozz létre új almappát; a fájlok közvetlenül a repository gyökerében legyenek.
+
+## 2. Firebase – hitelesítés
+
+Firebase Console → Authentication → Sign-in method:
+- Anonymous: Enabled
+
+## 3. Firebase – Realtime Database szabályok
+
+Firebase Console → Realtime Database → Rules:
+1. A teljes jelenlegi szabálytartalmat jelöld ki.
+2. Másold be a repository `database.rules.json` fájljának teljes tartalmát.
+3. Kattints a Publish gombra.
+
+A szabályok az új `rooms/{szobakód}/public` és `rooms/{szobakód}/private` adatszerkezethez tartoznak. A régi, korábbi tesztpartik nem kompatibilisek ezzel a szerkezettel; teszteléshez mindig új partit hozz létre.
+
+## 4. Firebase konfiguráció ellenőrzése
+
+A `firebase-config.js` értékeinek ugyanahhoz a Firebase projekthez kell tartozniuk, amelynek Realtime Database URL-jét a fájl tartalmazza. A jelenlegi csomagban a korábban beállított projektkonfiguráció maradt.
+
+A webes Firebase API-kulcs nem jelszó, de a Google Cloud Console-ban érdemes HTTP-referrer korlátozással a saját GitHub Pages domainre korlátozni. Ne tedd közzé a Firebase szolgáltatásfiók-kulcsát vagy privát hitelesítő adatot.
+
+## 5. GitHub Pages
+
+Repository → Settings → Pages:
+- Deploy from a branch
+- Branch: `main`
+- Folder: `/(root)`
+- Save
+
+Várd meg a sikeres Pages buildet, majd nyisd meg a Pages címet. A böngészőben frissíts keményen (Ctrl+F5), telefonon pedig nyisd meg újra az oldalt.
+
+## 6. Első teszt
+
+1. Két külön böngészőben vagy két telefonon nyisd meg ugyanazt a Pages címet.
+2. Az első játékos hozzon létre új partit.
+3. A második játékos a hatjegyű kóddal csatlakozzon.
+4. Mindketten helyezzék el a flottájukat, majd nyomják meg a „Kész, indulhat!” gombot.
+
+Ha a csatlakozás vagy mentés hibát jelez, a játék státuszsora most már kiírja a Firebase-hiba kódját is.
 
 ## Játékszabály
+
 - 10×10-es tábla, oszlopok: 🤪 🙈 🫦 👅 🍆 🍑 🍒 🍌 🌶️ 🔥
 - Flotta: 5, 4, 3, 3 és 2 mezős hajó.
 - A parti létrehozója kezd.
@@ -24,4 +64,5 @@ Ez egy kétjátékos, meghívólinkes prototípus. A webfelület GitHub Pages-en
 - Aki előbb eltalálja az összes ellenséges hajómezőt, nyer.
 
 ## Fontos prototípus-korlát
-Ez baráti játékra készült, nem csalásbiztos. Az egyszerű adatbázis-szabályok miatt a parti adatai technikailag lekérhetők, így egy hozzáértő játékos meg tudja nézni a másik hajóinak helyét. Nyilvános versenyre ne használd. Ne használjatok valódi nevet vagy érzékeny adatot.
+
+Ez baráti játékra készült, nem csalásbiztos. A kliensoldali prototípus nem alkalmas nyilvános versenyre vagy érzékeny adatok tárolására. Ne használjatok valódi nevet vagy érzékeny adatot.
