@@ -1,7 +1,29 @@
+
 {
- "rules": {
-  "rooms": {
-   "$room": { ".read": "auth != null", ".write": "auth != null" }
+  "rules": {
+    "rooms": {
+      "$room": {
+        "public": {
+          ".read": "auth != null",
+          ".write": "auth != null && ((!data.exists() && newData.child('players/p1/uid').val() === auth.uid && newData.child('players/p2').val() === null) || (data.exists() && data.child('players/p2/uid').val() === null && newData.child('players/p2/uid').val() === auth.uid && newData.child('players/p1/uid').val() === data.child('players/p1/uid').val()) || (data.exists() && (data.child('players/p1/uid').val() === auth.uid || data.child('players/p2/uid').val() === auth.uid)))",
+          "players": {
+            "p1": {
+              "uid": {
+                ".validate": "newData.val() === data.val() || (!data.exists() && newData.val() === auth.uid)"
+              }
+            },
+            "p2": {
+              "uid": {
+                ".validate": "newData.val() === data.val() || (data.val() === null && newData.val() === auth.uid)"
+              }
+            }
+          }
+        },
+        "private": {
+          ".read": "auth != null && (root.child('rooms/' + $room + '/public/players/p1/uid').val() === auth.uid || root.child('rooms/' + $room + '/public/players/p2/uid').val() === auth.uid)",
+          ".write": "auth != null && (root.child('rooms/' + $room + '/public/players/p1/uid').val() === auth.uid || root.child('rooms/' + $room + '/public/players/p2/uid').val() === auth.uid)"
+        }
+      }
+    }
   }
- }
 }
